@@ -80,6 +80,7 @@ pub const Opcode = enum(u8) {
     MSIZE = 0x59,
     GAS = 0x5a,
     JUMPDEST = 0x5b,
+    PUSH0 = 0x5f,
     PUSH1 = 0x60,
     PUSH2 = 0x61,
     PUSH3 = 0x62,
@@ -493,6 +494,7 @@ pub const EVM = struct {
 
             // Stack operations
             .POP => 2,
+            .PUSH0 => 2,
             .PUSH1, .PUSH2, .PUSH3, .PUSH4, .PUSH5, .PUSH6, .PUSH7, .PUSH8,
             .PUSH9, .PUSH10, .PUSH11, .PUSH12, .PUSH13, .PUSH14, .PUSH15, .PUSH16,
             .PUSH17, .PUSH18, .PUSH19, .PUSH20, .PUSH21, .PUSH22, .PUSH23, .PUSH24,
@@ -588,6 +590,9 @@ pub const EVM = struct {
 
         const push1_impl = @import("opcodes/push1.zig").getImpl();
         try self.opcodes.put(@enumFromInt(push1_impl.code), push1_impl.impl);
+
+        const push0_impl = @import("opcodes/push0.zig").getImpl();
+        try self.opcodes.put(@enumFromInt(push0_impl.code), push0_impl.impl);
 
         const stop_impl = @import("opcodes/stop.zig").getImpl();
         try self.opcodes.put(@enumFromInt(stop_impl.code), stop_impl.impl);

@@ -5,6 +5,36 @@ const testing = std.testing;
 const EVM = @import("../src/main.zig").EVM;
 const BigInt = @import("../src/main.zig").BigInt;
 
+test "PUSH0: push zero without consuming an immediate byte" {
+    var evm = try EVM.init(testing.allocator);
+    defer evm.deinit();
+
+    evm.code = &[_]u8{ 0x5f, 0x60, 0x2a };
+    evm.pc = 0;
+    try evm.execute();
+
+    try testing.expectEqual(@as(usize, 4), evm.pc);
+    const result = evm.stack.pop().?;
+    try testing.expectEqual(BigInt.init(42).data, result.data);
+    const zero = evm.stack.pop().?;
+    try testing.expectEqual(BigInt.init(0).data, zero.data);
+}
+
+test "PUSH0: costs two gas" {
+    try testing.expectEqual(@as(u64, 2), EVM.getGasCost(.PUSH0));
+}
+
+test "PUSH0: stack overflow is reported" {
+    var evm = try EVM.init(testing.allocator);
+    defer evm.deinit();
+
+    var bytecode = [_]u8{0x5f} ** 1025;
+    evm.code = &bytecode;
+    evm.pc = 0;
+    evm.gas = 3 * 1025;
+    try testing.expectError(error.StackOverflow, evm.execute());
+}
+
 test "PUSH5: push 5 bytes" {
     var evm = try EVM.init(testing.allocator);
     defer evm.deinit();

@@ -7,7 +7,7 @@ Complete reference for EVM opcodes implemented in Zig EVM.
 | Metric | Value |
 |--------|-------|
 | **Total Implemented** | 141 opcodes |
-| **Coverage** | Up to London/Paris; Shanghai and Cancun opcodes (`PUSH0`, `TLOAD`, `TSTORE`, `MCOPY`, `BLOBHASH`, `BLOBBASEFEE`) and `SELFDESTRUCT` are missing |
+| **Coverage** | Up to Shanghai; Cancun opcodes (`TLOAD`, `TSTORE`, `MCOPY`, `BLOBHASH`, `BLOBBASEFEE`) and `SELFDESTRUCT` are missing |
 | **Status** | Prototype: unit-tested, not yet run against the official Ethereum test suites |
 
 ## Opcode Categories
@@ -106,12 +106,13 @@ Complete reference for EVM opcodes implemented in Zig EVM.
 | GAS | 0x5a | Gas remaining | 2 | 0 -> 1 |
 | JUMPDEST | 0x5b | Jump destination | 1 | 0 -> 0 |
 
-### Push Operations (0x60 - 0x7f)
+### Push Operations (0x5f - 0x7f)
 
-All 32 PUSH opcodes push 1-32 bytes onto the stack.
+PUSH0 pushes a zero word without consuming an immediate byte; PUSH1-PUSH32 push 1-32 bytes.
 
 | Opcode | Hex | Description | Gas |
 |--------|-----|-------------|-----|
+| PUSH0 | 0x5f | Push zero | 2 |
 | PUSH1 | 0x60 | Push 1 byte | 3 |
 | PUSH2 | 0x61 | Push 2 bytes | 3 |
 | ... | ... | ... | 3 |
